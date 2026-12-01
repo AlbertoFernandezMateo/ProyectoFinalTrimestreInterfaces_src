@@ -7,6 +7,7 @@ import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import java.awt.Image;
 import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -181,7 +182,7 @@ public class PanelDatosReserva extends JPanel implements ActionListener, ChangeL
 
 		JPanel rejilla = new JPanel(new GridLayout(1, 3, 8, 0));
 		String[] tipos = {"Simple", "Doble", "Suite"};
-		String[] rutas = {"/recursos/simple.png", "/recursos/doble.png", "/recursos/suite.png"};
+		String[] rutas = {"/recursos/simple.jpg", "/recursos/doble.png", "/recursos/suite.png"};
 
 		for (int i = 0; i < 3; i++) {
 			JPanel tarjeta = new JPanel(new GridBagLayout());
@@ -191,9 +192,14 @@ public class PanelDatosReserva extends JPanel implements ActionListener, ChangeL
 			JLabel etiqueta = new JLabel(tipos[i], JLabel.CENTER);
 			etiqueta.setVerticalTextPosition(JLabel.BOTTOM);
 			etiqueta.setHorizontalTextPosition(JLabel.CENTER);
+
 			URL urlImg = getClass().getResource(rutas[i]);
 			if (urlImg != null) {
-				etiqueta.setIcon(new ImageIcon(urlImg));
+				ImageIcon iconoOriginal = new ImageIcon(urlImg);
+				Image imagenEscalada = iconoOriginal.getImage().getScaledInstance(130, 95, Image.SCALE_SMOOTH);
+				etiqueta.setIcon(new ImageIcon(imagenEscalada));
+			} else {
+				System.out.println("No se encuentra la imagen: " + rutas[i]);
 			}
 
 			tarjeta.add(etiqueta);
