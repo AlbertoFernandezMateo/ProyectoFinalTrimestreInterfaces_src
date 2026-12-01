@@ -1,219 +1,167 @@
 package swing_c_p02_FernandezMateoAlberto;
 
-import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.awt.Color;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
-import java.awt.event.FocusListener;
-import javax.swing.*;
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+import javax.swing.border.Border;
 import javax.swing.border.TitledBorder;
 
-public class PanelDatosCliente extends JPanel implements ActionListener, FocusListener {
-    private GridBagLayout layout;
-    private GridBagConstraints constraints;
-    private JTextField Nombre, Apellidos, DNI, Telefono;
-    private JLabel lblNombre, lblApellidos, lblDNI, lblTelefono;
+public class PanelDatosCliente extends JPanel {
+
+    private JTextField textoNombre, textoApellidos, textoDni, textoTelefono;
+    private Border bordeNormal, bordeValido, bordeError;
 
     public PanelDatosCliente() {
-        iniciarDatosCliente();
-        agregarCampos();
-        configurarCampos();
-        Nombre.addFocusListener(this);
-        Apellidos.addFocusListener(this);
-        DNI.addFocusListener(this);
-        Telefono.addFocusListener(this);
+        this.setLayout(new GridBagLayout());
+        this.setBorder(new TitledBorder("Datos del Cliente"));
+
+        bordeNormal = new JTextField().getBorder();
+        bordeValido = BorderFactory.createLineBorder(new Color(0, 153, 51), 2);
+        bordeError = BorderFactory.createLineBorder(Color.RED, 2);
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(4, 8, 4, 8);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
+        JLabel etiquetaNombre = new JLabel("Nombre:");
+        etiquetaNombre.setDisplayedMnemonic('N');
+        textoNombre = new JTextField();
+        etiquetaNombre.setLabelFor(textoNombre);
+
+        JLabel etiquetaApellidos = new JLabel("Apellidos:");
+        etiquetaApellidos.setDisplayedMnemonic('A');
+        textoApellidos = new JTextField();
+        etiquetaApellidos.setLabelFor(textoApellidos);
+
+        JLabel etiquetaDni = new JLabel("DNI:");
+        etiquetaDni.setDisplayedMnemonic('D');
+        textoDni = new JTextField();
+        etiquetaDni.setLabelFor(textoDni);
+
+        JLabel etiquetaTelefono = new JLabel("Teléfono:");
+        etiquetaTelefono.setDisplayedMnemonic('T');
+        textoTelefono = new JTextField();
+        etiquetaTelefono.setLabelFor(textoTelefono);
+
+        configurarFoco();
+
+        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0.0;
+        this.add(etiquetaNombre, gbc);
+        gbc.gridx = 1; gbc.gridy = 0; gbc.weightx = 1.0;
+        this.add(textoNombre, gbc);
+
+        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0.0;
+        this.add(etiquetaApellidos, gbc);
+        gbc.gridx = 1; gbc.gridy = 1; gbc.weightx = 1.0;
+        this.add(textoApellidos, gbc);
+
+        gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0.0;
+        this.add(etiquetaDni, gbc);
+        gbc.gridx = 1; gbc.gridy = 2; gbc.weightx = 1.0;
+        this.add(textoDni, gbc);
+
+        gbc.gridx = 0; gbc.gridy = 3; gbc.weightx = 0.0;
+        this.add(etiquetaTelefono, gbc);
+        gbc.gridx = 1; gbc.gridy = 3; gbc.weightx = 1.0;
+        this.add(textoTelefono, gbc);
     }
 
-    private void iniciarDatosCliente() {
-        layout = new GridBagLayout();
-        this.setLayout(layout);
-        this.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(Color.GRAY, 1),
-                "Datos del Cliente",
-                TitledBorder.LEFT,
-                TitledBorder.TOP
-        ));
-
-        lblNombre = new JLabel("Nombre:");
-        lblNombre.setDisplayedMnemonic('N');
-        Nombre = new JTextField(20);
-        Nombre.setToolTipText("Introduce el nombre del cliente");
-        lblNombre.setLabelFor(Nombre);
-
-        lblApellidos = new JLabel("Apellidos:");
-        lblApellidos.setDisplayedMnemonic('P');
-        Apellidos = new JTextField(25);
-        Apellidos.setToolTipText("Introduce los apellidos del cliente");
-        lblApellidos.setLabelFor(Apellidos);
-
-        lblDNI = new JLabel("DNI:");
-        lblDNI.setDisplayedMnemonic('D');
-        DNI = new JTextField(12);
-        DNI.setToolTipText("8 números y 1 letra (ej. 12345678A)");
-        lblDNI.setLabelFor(DNI);
-
-        lblTelefono = new JLabel("Teléfono:");
-        lblTelefono.setDisplayedMnemonic('T');
-        Telefono = new JTextField(12);
-        Telefono.setToolTipText("9 dígitos numéricos");
-        lblTelefono.setLabelFor(Telefono);
+    private void configurarFoco() {
+        textoNombre.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusLost(FocusEvent e) {
+                if (getNombre().isEmpty()) {
+                    textoNombre.setBorder(bordeError);
+                } else {
+                    textoNombre.setBorder(bordeValido);
+                }
+            }
+        });
+        textoApellidos.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusLost(FocusEvent e) {
+                if (getApellidos().isEmpty()) {
+                    textoApellidos.setBorder(bordeError);
+                } else {
+                    textoApellidos.setBorder(bordeValido);
+                }
+            }
+        });
+        textoDni.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusLost(FocusEvent e) {
+                if (ReglasReserva.validarDni(getDni())) {
+                    textoDni.setBorder(bordeValido);
+                } else {
+                    textoDni.setBorder(bordeError);
+                }
+            }
+        });
+        textoTelefono.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusLost(FocusEvent e) {
+                if (ReglasReserva.validarTelefono(getTelefono())) {
+                    textoTelefono.setBorder(bordeValido);
+                } else {
+                    textoTelefono.setBorder(bordeError);
+                }
+            }
+        });
     }
 
-    private void agregarCampos() {
-        Insets insert = new Insets(4, 6, 4, 6);
-
-        constraints = new GridBagConstraints(0, 0, 1, 1, 0.0, 0.0,
-                GridBagConstraints.WEST, GridBagConstraints.NONE, insert, 0, 0);
-        layout.setConstraints(lblNombre, constraints);
-        this.add(lblNombre);
-
-        constraints = new GridBagConstraints(1, 0, 1, 1, 1.0, 0.0,
-                GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, insert, 0, 0);
-        layout.setConstraints(Nombre, constraints);
-        this.add(Nombre);
-
-        constraints = new GridBagConstraints(0, 1, 1, 1, 0.0, 0.0,
-                GridBagConstraints.WEST, GridBagConstraints.NONE, insert, 0, 0);
-        layout.setConstraints(lblApellidos, constraints);
-        this.add(lblApellidos);
-
-        constraints = new GridBagConstraints(1, 1, 1, 1, 1.0, 0.0,
-                GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, insert, 0, 0);
-        layout.setConstraints(Apellidos, constraints);
-        this.add(Apellidos);
-
-        constraints = new GridBagConstraints(0, 2, 1, 1, 0.0, 0.0,
-                GridBagConstraints.WEST, GridBagConstraints.NONE, insert, 0, 0);
-        layout.setConstraints(lblDNI, constraints);
-        this.add(lblDNI);
-
-        constraints = new GridBagConstraints(1, 2, 1, 1, 1.0, 0.0,
-                GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, insert, 0, 0);
-        layout.setConstraints(DNI, constraints);
-        this.add(DNI);
-
-        constraints = new GridBagConstraints(0, 3, 1, 1, 0.0, 0.0,
-                GridBagConstraints.WEST, GridBagConstraints.NONE, insert, 0, 0);
-        layout.setConstraints(lblTelefono, constraints);
-        this.add(lblTelefono);
-
-        constraints = new GridBagConstraints(1, 3, 1, 1, 1.0, 0.0,
-                GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, insert, 0, 0);
-        layout.setConstraints(Telefono, constraints);
-        this.add(Telefono);
-    }
-
-    private void configurarCampos() {
-        Nombre.addActionListener(this);
-        Apellidos.addActionListener(this);
-        DNI.addActionListener(this);
-        Telefono.addActionListener(this);
-    }
-
-    public boolean validarNombre() {
-        boolean valido = !Nombre.getText().trim().isEmpty();
-        Nombre.setBorder(BorderFactory.createLineBorder(valido ? new Color(0, 128, 0) : Color.RED, 2));
-        return valido;
-    }
-
-    public boolean validarApellidos() {
-        boolean valido = !Apellidos.getText().trim().isEmpty();
-        Apellidos.setBorder(BorderFactory.createLineBorder(valido ? new Color(0, 128, 0) : Color.RED, 2));
-        return valido;
-    }
-
-    public boolean verificadorDNI() {
-        boolean valido = ReglasReserva.esDniValido(DNI.getText());
-        DNI.setBorder(BorderFactory.createLineBorder(valido ? new Color(0, 128, 0) : Color.RED, 2));
-        return valido;
-    }
-
-    public boolean verificadorTelefono() {
-        boolean valido = ReglasReserva.esTelefonoValido(Telefono.getText());
-        Telefono.setBorder(BorderFactory.createLineBorder(valido ? new Color(0, 128, 0) : Color.RED, 2));
-        return valido;
-    }
-
-    public String validarTodoConMensaje() {
-        StringBuilder errores = new StringBuilder();
-        if (!validarNombre()) {
-            errores.append("- Nombre: obligatorio.\n");
+    public String validar() {
+        StringBuilder sb = new StringBuilder();
+        if (getNombre().isEmpty()) {
+            textoNombre.setBorder(bordeError);
+            sb.append("- El nombre es obligatorio.\n");
+        } else {
+            textoNombre.setBorder(bordeValido);
         }
-        if (!validarApellidos()) {
-            errores.append("- Apellidos: obligatorios.\n");
+        if (getApellidos().isEmpty()) {
+            textoApellidos.setBorder(bordeError);
+            sb.append("- Los apellidos son obligatorios.\n");
+        } else {
+            textoApellidos.setBorder(bordeValido);
         }
-        if (!verificadorDNI()) {
-            errores.append("- DNI: debe tener 8 números y 1 letra (ej. 12345678A).\n");
+        if (!ReglasReserva.validarDni(getDni())) {
+            textoDni.setBorder(bordeError);
+            sb.append("- El DNI debe tener 8 números y su letra correcta.\n");
+        } else {
+            textoDni.setBorder(bordeValido);
         }
-        if (!verificadorTelefono()) {
-            errores.append("- Teléfono: debe tener exactamente 9 dígitos.\n");
+        if (!ReglasReserva.validarTelefono(getTelefono())) {
+            textoTelefono.setBorder(bordeError);
+            sb.append("- El teléfono debe tener 9 dígitos numéricos.\n");
+        } else {
+            textoTelefono.setBorder(bordeValido);
         }
-        return errores.toString();
+        return sb.toString();
     }
 
-    public void limpiarCampos() {
-        Nombre.setText("");
-        Apellidos.setText("");
-        DNI.setText("");
-        Telefono.setText("");
-        Nombre.setBorder(UIManager.getBorder("TextField.border"));
-        Apellidos.setBorder(UIManager.getBorder("TextField.border"));
-        DNI.setBorder(UIManager.getBorder("TextField.border"));
-        Telefono.setBorder(UIManager.getBorder("TextField.border"));
+    public void limpiar() {
+        textoNombre.setText("");
+        textoApellidos.setText("");
+        textoDni.setText("");
+        textoTelefono.setText("");
+        textoNombre.setBorder(bordeNormal);
+        textoApellidos.setBorder(bordeNormal);
+        textoDni.setBorder(bordeNormal);
+        textoTelefono.setBorder(bordeNormal);
     }
 
     public void enfocarNombre() {
-        Nombre.requestFocusInWindow();
+        textoNombre.requestFocusInWindow();
     }
 
-    public String getNombreTexto() {
-        return Nombre.getText().trim();
-    }
-
-    public String getApellidosTexto() {
-        return Apellidos.getText().trim();
-    }
-
-    public String getDNITexto() {
-        return DNI.getText().trim();
-    }
-
-    public String getTelefonoTexto() {
-        return Telefono.getText().trim();
-    }
-
-    @Override
-    public void actionPerformed(ActionEvent e) {
-        if (e.getSource() == Nombre) {
-            validarNombre();
-        } else if (e.getSource() == Apellidos) {
-            validarApellidos();
-        } else if (e.getSource() == DNI) {
-            verificadorDNI();
-        } else if (e.getSource() == Telefono) {
-            verificadorTelefono();
-        }
-    }
-
-    @Override
-    public void focusGained(FocusEvent e) {
-        if (e.getSource() == Telefono) {
-            Telefono.setBorder(BorderFactory.createLineBorder(verificadorTelefono() ? new Color(0, 128, 0) : Color.RED, 2));
-        } else if (e.getSource() == DNI) {
-            DNI.setBorder(BorderFactory.createLineBorder(verificadorDNI() ? new Color(0, 128, 0) : Color.RED, 2));
-        }
-    }
-
-    @Override
-    public void focusLost(FocusEvent e) {
-        if (e.getSource() == Telefono) {
-            verificadorTelefono();
-        } else if (e.getSource() == DNI) {
-            verificadorDNI();
-        } else if (e.getSource() == Nombre) {
-            validarNombre();
-        } else if (e.getSource() == Apellidos) {
-            validarApellidos();
-        }
-    }
+    public String getNombre() { return textoNombre.getText().trim(); }
+    public String getApellidos() { return textoApellidos.getText().trim(); }
+    public String getDni() { return textoDni.getText().trim(); }
+    public String getTelefono() { return textoTelefono.getText().trim(); }
 }

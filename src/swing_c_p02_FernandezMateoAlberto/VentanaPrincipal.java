@@ -1,52 +1,56 @@
 package swing_c_p02_FernandezMateoAlberto;
 
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.FileDialog;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Image;
+import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
-import java.io.File;
 import java.net.URL;
-import javax.swing.*;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JSeparator;
+import javax.swing.KeyStroke;
 
 public class VentanaPrincipal extends JFrame implements ActionListener {
-    private JMenuBar barraJMenuBar;
-    private JMenu archivo, registro, ayuda;
-    private JMenuItem itemAbrir, itemGuardar, itemSalir, itemAltaReserva, itemBajasRevservas, itemAcercaDe;
-    private JButton botonAltaReserva, botonBajaReserva;
-    private Image anagrama;
 
-    // constructor
+    private JMenuBar barraMenu;
+    private JMenu archivo, registro, ayuda;
+    private JMenuItem itemAbrir, itemGuardar, itemSalir, itemAlta, itemBaja, itemAcerca;
+    private JButton botonAlta, botonBaja;
+    private Image iconoVentana;
+
     public VentanaPrincipal() {
         super("Gestion Hotel Gran Huercal de Almeria");
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        this.setSize(800, 500);
+        this.setSize(950, 620);
         this.setLocationRelativeTo(null);
 
-        cargarAnagrama();
-        if (anagrama != null) {
-            this.setIconImage(anagrama);
+        URL urlIcono = getClass().getResource("/recursos/logo_hotel.png");
+        if (urlIcono != null) {
+            iconoVentana = new ImageIcon(urlIcono).getImage();
+            this.setIconImage(iconoVentana);
         }
 
-        this.Menu();
+        iniciarMenu();
+        iniciarContenido();
 
-        // al final
         this.setVisible(true);
     }
 
-    private void cargarAnagrama() {
-        URL url = getClass().getResource("/recursos/logo.png");
-        if (url != null) {
-            anagrama = new ImageIcon(url).getImage();
-        }
-    }
-
-    private void Menu() {
-        Container ventana = getContentPane();
-        ventana.setLayout(null);
-
-        // creamos
-        barraJMenuBar = new JMenuBar();
+    private void iniciarMenu() {
+        barraMenu = new JMenuBar();
         archivo = new JMenu("Archivo");
         registro = new JMenu("Registro");
         ayuda = new JMenu("Ayuda");
@@ -54,104 +58,143 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
         itemAbrir = new JMenuItem("Abrir");
         itemGuardar = new JMenuItem("Guardar");
         itemSalir = new JMenuItem("Salir");
-        itemAltaReserva = new JMenuItem("Alta Reservas");
-        itemBajasRevservas = new JMenuItem("Baja Reservas");
-        itemAcercaDe = new JMenuItem("Acerca De");
+        itemAlta = new JMenuItem("Alta Reservas");
+        itemBaja = new JMenuItem("Baja Reservas");
+        itemAcerca = new JMenuItem("Acerca de...");
 
-        // añadimos
-        barraJMenuBar.add(archivo);
-        barraJMenuBar.add(registro);
-        barraJMenuBar.add(ayuda);
-
-        // Mnemonic
         archivo.setMnemonic(KeyEvent.VK_A);
         registro.setMnemonic(KeyEvent.VK_R);
-        ayuda.setMnemonic(KeyEvent.VK_D);
+        ayuda.setMnemonic(KeyEvent.VK_Y);
+
+        itemAbrir.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK));
+        itemGuardar.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_G, InputEvent.CTRL_DOWN_MASK));
+        itemSalir.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK));
+        itemAlta.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK));
+        itemBaja.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_B, InputEvent.CTRL_DOWN_MASK));
+        itemAcerca.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0));
+
+        barraMenu.add(archivo);
+        barraMenu.add(registro);
+        barraMenu.add(ayuda);
 
         archivo.add(itemAbrir);
         archivo.add(itemGuardar);
+        archivo.addSeparator();
         archivo.add(itemSalir);
-        registro.add(itemAltaReserva);
-        registro.add(itemBajasRevservas);
-        ayuda.add(itemAcercaDe);
 
-        // aceleradores
-        itemAbrir.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_A, InputEvent.CTRL_DOWN_MASK));
-        itemGuardar.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK));
-        itemSalir.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F4, InputEvent.ALT_DOWN_MASK));
-        itemAltaReserva.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK));
-        itemBajasRevservas.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_M, InputEvent.CTRL_DOWN_MASK));
-        itemAcercaDe.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK));
+        registro.add(itemAlta);
+        registro.add(new JSeparator());
+        registro.add(itemBaja);
 
-        // acciones
-        itemSalir.addActionListener(e -> this.dispose());
-        itemAbrir.addActionListener(e -> abrirArchivoNativo());
-        itemGuardar.addActionListener(e -> guardarComoNativo());
-        itemAltaReserva.addActionListener(e -> abrirAltaReserva());
-        itemBajasRevservas.addActionListener(e -> JOptionPane.showMessageDialog(this, "No está desarrollada."));
-        itemAcercaDe.addActionListener(e -> JOptionPane.showMessageDialog(
-                this,
-                "Nombre de la empresa: Hotel Gran Huercal de Almeria\n Versión: 1.0\n Autor: Alberto Fernandez Mateo\n Curso: 2 DAM"
-        ));
-        this.setJMenuBar(barraJMenuBar);
+        ayuda.add(itemAcerca);
 
-        // 1. Botón Alta Reserva primero (izquierda) con tickVerde.png escalado
-        botonAltaReserva = new JButton();
-        botonAltaReserva.setText("Boton Alta Reserva");
-        botonAltaReserva.setBounds(120, 170, 260, 80);
-        URL urlTick = getClass().getResource("/recursos/tickVerde.png");
-        if (urlTick != null) {
-            Image imgTick = new ImageIcon(urlTick).getImage().getScaledInstance(36, 36, Image.SCALE_SMOOTH);
-            botonAltaReserva.setIcon(new ImageIcon(imgTick));
-        }
-        botonAltaReserva.addActionListener(this);
-        getRootPane().setDefaultButton(botonAltaReserva);
+        itemAbrir.addActionListener(this);
+        itemGuardar.addActionListener(this);
+        itemSalir.addActionListener(this);
+        itemAlta.addActionListener(this);
+        itemBaja.addActionListener(this);
+        itemAcerca.addActionListener(this);
 
-        // 2. Botón Baja Reserva segundo (derecha) con equisRoja.png escalada
-        botonBajaReserva = new JButton();
-        botonBajaReserva.setText("Boton Baja Reserva");
-        botonBajaReserva.setBounds(415, 170, 260, 80);
-        URL urlX = getClass().getResource("/recursos/equisRoja.png");
-        if (urlX != null) {
-            Image imgX = new ImageIcon(urlX).getImage().getScaledInstance(36, 36, Image.SCALE_SMOOTH);
-            botonBajaReserva.setIcon(new ImageIcon(imgX));
-        }
-        botonBajaReserva.addActionListener(this);
-
-        ventana.add(botonAltaReserva);
-        ventana.add(botonBajaReserva);
+        this.setJMenuBar(barraMenu);
     }
 
-    private void abrirAltaReserva() {
-        new VentanaAltaReserva(this, true, anagrama);
+    private void iniciarContenido() {
+        JPanel panelPrincipal = new JPanel(new BorderLayout());
+
+        JPanel panelCentro = new JPanel(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(0, 20, 0, 20);
+
+        botonAlta = new JButton("Boton Alta Reserva");
+        botonAlta.setPreferredSize(new Dimension(260, 75));
+        botonAlta.setMnemonic(KeyEvent.VK_A);
+        URL urlAlta = getClass().getResource("/recursos/alta.png");
+        if (urlAlta != null) {
+            botonAlta.setIcon(new ImageIcon(urlAlta));
+        }
+        botonAlta.addActionListener(this);
+
+        botonBaja = new JButton("Boton Baja Reserva");
+        botonBaja.setPreferredSize(new Dimension(260, 75));
+        botonBaja.setMnemonic(KeyEvent.VK_B);
+        URL urlBaja = getClass().getResource("/recursos/baja.png");
+        if (urlBaja != null) {
+            botonBaja.setIcon(new ImageIcon(urlBaja));
+        }
+        botonBaja.addActionListener(this);
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        panelCentro.add(botonAlta, gbc);
+
+        gbc.gridx = 1;
+        gbc.gridy = 0;
+        panelCentro.add(botonBaja, gbc);
+
+        panelPrincipal.add(panelCentro, BorderLayout.CENTER);
+        this.setContentPane(panelPrincipal);
     }
 
-    // Diálogo nativo para abrir un archivo
     private void abrirArchivoNativo() {
         FileDialog dialogo = new FileDialog(this, "Abrir archivo", FileDialog.LOAD);
         dialogo.setVisible(true);
         if (dialogo.getFile() != null) {
-            File archivo = new File(dialogo.getDirectory(), dialogo.getFile());
-            System.out.println("Archivo seleccionado: " + archivo.getAbsolutePath());
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Archivo seleccionado:\n" + dialogo.getDirectory() + dialogo.getFile(),
+                    "Abrir",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
         }
     }
 
-    private void guardarComoNativo() {
-        FileDialog dialogo = new FileDialog(this, "Guardar como...", FileDialog.SAVE);
-        dialogo.setFile("documento.txt");
+    private void guardarArchivoNativo() {
+        FileDialog dialogo = new FileDialog(this, "Guardar archivo", FileDialog.SAVE);
+        dialogo.setFile("reserva.txt");
         dialogo.setVisible(true);
         if (dialogo.getFile() != null) {
-            File archivo = new File(dialogo.getDirectory(), dialogo.getFile());
-            System.out.println("Guardar como: " + archivo.getAbsolutePath());
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Archivo de destino seleccionado:\n" + dialogo.getDirectory() + dialogo.getFile(),
+                    "Guardar",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
         }
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        if (e.getSource() == botonAltaReserva) {
-            abrirAltaReserva();
-        } else if (e.getSource() == botonBajaReserva) {
-            JOptionPane.showMessageDialog(this, "Esta opción no esta implementada todavía.");
+        Object origen = e.getSource();
+        if (origen == itemAbrir) {
+            abrirArchivoNativo();
+        } else if (origen == itemGuardar) {
+            guardarArchivoNativo();
+        } else if (origen == itemSalir) {
+            int resp = JOptionPane.showConfirmDialog(
+                    this,
+                    "¿Desea salir de la aplicación?",
+                    "Confirmar salida",
+                    JOptionPane.YES_NO_OPTION
+            );
+            if (resp == JOptionPane.YES_OPTION) {
+                System.exit(0);
+            }
+        } else if (origen == itemAlta || origen == botonAlta) {
+            new VentanaAltaReserva(this, true, iconoVentana);
+        } else if (origen == itemBaja || origen == botonBaja) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "La opción 'Baja Reservas' aún no está desarrollada.",
+                    "Información",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        } else if (origen == itemAcerca) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Gestión Hotel Gran Huércal de Almería\nAutor: Alberto Fernández Mateo",
+                    "Acerca de...",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
         }
     }
 }

@@ -1,152 +1,121 @@
 package swing_c_p02_FernandezMateoAlberto;
 
-import java.awt.Color;
-import java.awt.Container;
 import java.awt.Dimension;
-import java.awt.FileDialog;
 import java.awt.FlowLayout;
-import java.awt.GraphicsEnvironment;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Image;
 import java.awt.Insets;
-import java.awt.Rectangle;
+import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.PrintWriter;
 import java.net.URL;
+import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JDialog;
+import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 public class VentanaAltaReserva extends JDialog implements ActionListener {
 
     private PanelCabecera panelCabecera;
-    private PanelDatosCliente panelDatosCliente;
-    private PanelDatosReserva panelDatosReserva;
+    private PanelDatosCliente panelCliente;
+    private PanelDatosReserva panelReserva;
     private PanelResumen panelResumen;
-    private JButton btnImprimir, btnNuevo, btnGuardar;
-    private String ultimoResumenGenerado = "";
+    private JButton botonImprimir, botonNuevo, botonGuardar;
+    private String textoResumen = "";
 
-    public VentanaAltaReserva(JFrame padre, boolean modal, Image anagrama) {
+    public VentanaAltaReserva(JFrame padre, boolean modal, Image icono) {
         super(padre, "Alta Reservas", modal);
         this.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 
-        Rectangle areaUtil = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
-        this.setBounds(areaUtil);
+        Dimension pantalla = Toolkit.getDefaultToolkit().getScreenSize();
+        this.setSize(pantalla.width, pantalla.height - 45);
+        this.setLocation(0, 0);
 
-        if (anagrama != null) {
-            this.setIconImage(anagrama);
+        if (icono != null) {
+            this.setIconImage(icono);
         }
 
         iniciar();
         this.setVisible(true);
     }
 
-    private void cargarIcono(JButton boton, String ruta) {
-        URL url = getClass().getResource(ruta);
-        if (url != null) {
-            Image img = new ImageIcon(url).getImage().getScaledInstance(24, 24, Image.SCALE_SMOOTH);
-            boton.setIcon(new ImageIcon(img));
-        }
-    }
-
     private void iniciar() {
-        Container c = getContentPane();
-        c.setLayout(new GridBagLayout());
+        JPanel panelPrincipal = new JPanel(new GridBagLayout());
 
         panelCabecera = new PanelCabecera("HOTEL GRAN HUERCAL DE ALMERIA");
-        panelCabecera.setPreferredSize(new Dimension(0, 65));
-
-        panelDatosCliente = new PanelDatosCliente();
-        panelDatosReserva = new PanelDatosReserva();
-
+        panelCliente = new PanelDatosCliente();
+        panelReserva = new PanelDatosReserva();
         panelResumen = new PanelResumen();
-        panelResumen.setPreferredSize(new Dimension(0, 120));
 
-        JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 6));
-        panelBotones.setBackground(Color.WHITE);
-        panelBotones.setPreferredSize(new Dimension(0, 48));
+        JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 5));
+        panelBotones.setBorder(BorderFactory.createEtchedBorder());
 
-        btnImprimir = new JButton("Imprimir a Documento");
-        btnImprimir.setMnemonic(KeyEvent.VK_P);
-        btnImprimir.setToolTipText("Vuelca los datos al resumen si todo está correcto");
-        cargarIcono(btnImprimir, "/recursos/imprimir.png");
-        btnImprimir.addActionListener(this);
+        botonImprimir = new JButton("Imprimir a Documento");
+        botonImprimir.setMnemonic(KeyEvent.VK_P);
+        URL urlImprimir = getClass().getResource("/recursos/imprimir.png");
+        if (urlImprimir != null) {
+            botonImprimir.setIcon(new ImageIcon(urlImprimir));
+        }
+        botonImprimir.addActionListener(this);
 
-        btnNuevo = new JButton("Nuevo");
-        btnNuevo.setMnemonic(KeyEvent.VK_U);
-        btnNuevo.setToolTipText("Limpia campos y restablece valores por defecto");
-        cargarIcono(btnNuevo, "/recursos/nuevo.png");
-        btnNuevo.addActionListener(this);
+        botonNuevo = new JButton("Nuevo");
+        botonNuevo.setMnemonic(KeyEvent.VK_U);
+        URL urlNuevo = getClass().getResource("/recursos/nuevo.png");
+        if (urlNuevo != null) {
+            botonNuevo.setIcon(new ImageIcon(urlNuevo));
+        }
+        botonNuevo.addActionListener(this);
 
-        btnGuardar = new JButton("Guardar");
-        btnGuardar.setMnemonic(KeyEvent.VK_G);
-        btnGuardar.setToolTipText("Guarda el resumen en un archivo de texto");
-        cargarIcono(btnGuardar, "/recursos/guardar.png");
-        btnGuardar.addActionListener(this);
+        botonGuardar = new JButton("Guardar");
+        botonGuardar.setMnemonic(KeyEvent.VK_G);
+        URL urlGuardar = getClass().getResource("/recursos/guardar.png");
+        if (urlGuardar != null) {
+            botonGuardar.setIcon(new ImageIcon(urlGuardar));
+        }
+        botonGuardar.addActionListener(this);
 
-        panelBotones.add(btnImprimir);
-        panelBotones.add(btnNuevo);
-        panelBotones.add(btnGuardar);
+        getRootPane().setDefaultButton(botonImprimir);
+
+        panelBotones.add(botonImprimir);
+        panelBotones.add(botonNuevo);
+        panelBotones.add(botonGuardar);
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(4, 8, 4, 8);
         gbc.fill = GridBagConstraints.BOTH;
 
-        // Fila 0: Cabecera a todo el ancho
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.gridwidth = 2;
-        gbc.weightx = 1.0;
-        gbc.weighty = 0.0;
-        c.add(panelCabecera, gbc);
+        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
+        gbc.weightx = 1.0; gbc.weighty = 0.0;
+        panelPrincipal.add(panelCabecera, gbc);
 
-        // Fila 1 izquierda: Datos del cliente
-        gbc.gridx = 0;
-        gbc.gridy = 1;
-        gbc.gridwidth = 1;
-        gbc.weightx = 0.38;
-        gbc.weighty = 0.80;
-        c.add(panelDatosCliente, gbc);
+        gbc.gridx = 0; gbc.gridy = 1; gbc.gridwidth = 1;
+        gbc.weightx = 0.34; gbc.weighty = 0.72;
+        panelPrincipal.add(panelCliente, gbc);
 
-        // Fila 1 derecha: Datos de la reserva
-        gbc.gridx = 1;
-        gbc.gridy = 1;
-        gbc.gridwidth = 1;
-        gbc.weightx = 0.62;
-        gbc.weighty = 0.80;
-        c.add(panelDatosReserva, gbc);
+        gbc.gridx = 1; gbc.gridy = 1; gbc.gridwidth = 1;
+        gbc.weightx = 0.66; gbc.weighty = 0.72;
+        panelPrincipal.add(panelReserva, gbc);
 
-        // Fila 2: Resumen a todo el ancho
-        gbc.gridx = 0;
-        gbc.gridy = 2;
-        gbc.gridwidth = 2;
-        gbc.weightx = 1.0;
-        gbc.weighty = 0.20;
-        c.add(panelResumen, gbc);
+        gbc.gridx = 0; gbc.gridy = 2; gbc.gridwidth = 2;
+        gbc.weightx = 1.0; gbc.weighty = 0.28;
+        panelPrincipal.add(panelResumen, gbc);
 
-        // Fila 3: Botones abajo siempre visibles
-        gbc.gridx = 0;
-        gbc.gridy = 3;
-        gbc.gridwidth = 2;
-        gbc.weightx = 1.0;
-        gbc.weighty = 0.0;
-        c.add(panelBotones, gbc);
+        gbc.gridx = 0; gbc.gridy = 3; gbc.gridwidth = 2;
+        gbc.weightx = 1.0; gbc.weighty = 0.0;
+        panelPrincipal.add(panelBotones, gbc);
+
+        this.setContentPane(panelPrincipal);
     }
 
-    private void imprimirResumen() {
-        String erroresCliente = panelDatosCliente.validarTodoConMensaje();
-        String erroresReserva = panelDatosReserva.comprobarErrores();
-        String errores = erroresCliente + erroresReserva;
-
+    private void imprimir() {
+        String errores = panelCliente.validar() + panelReserva.comprobarErrores();
         if (!errores.isEmpty()) {
             JOptionPane.showMessageDialog(
                     this,
@@ -156,27 +125,20 @@ public class VentanaAltaReserva extends JDialog implements ActionListener {
             );
             return;
         }
-
-        panelResumen.mostrarResumen(panelDatosCliente, panelDatosReserva);
-        ultimoResumenGenerado = "=== DATOS DEL CLIENTE ===\n"
-                + "Nombre: " + panelDatosCliente.getNombreTexto() + "\n"
-                + "Apellidos: " + panelDatosCliente.getApellidosTexto() + "\n"
-                + "DNI: " + panelDatosCliente.getDNITexto() + "\n"
-                + "Teléfono: " + panelDatosCliente.getTelefonoTexto() + "\n\n"
-                + "=== DATOS DE LA RESERVA ===\n"
-                + panelDatosReserva.getResumenTexto();
+        panelResumen.mostrar(panelCliente, panelReserva);
+        textoResumen = panelResumen.getTexto();
     }
 
-    private void limpiarTodo() {
-        panelDatosCliente.limpiarCampos();
-        panelDatosReserva.restablecerPorDefecto();
-        panelResumen.borrarResumen();
-        ultimoResumenGenerado = "";
-        panelDatosCliente.enfocarNombre();
+    private void limpiar() {
+        panelCliente.limpiar();
+        panelReserva.restablecer();
+        panelResumen.borrar();
+        textoResumen = "";
+        panelCliente.enfocarNombre();
     }
 
-    private void guardarEnArchivo() {
-        if (ultimoResumenGenerado == null || ultimoResumenGenerado.trim().isEmpty()) {
+    private void guardar() {
+        if (textoResumen == null || textoResumen.trim().isEmpty()) {
             JOptionPane.showMessageDialog(
                     this,
                     "Primero pulsa 'Imprimir a Documento' para generar el resumen.",
@@ -186,43 +148,28 @@ public class VentanaAltaReserva extends JDialog implements ActionListener {
             return;
         }
 
-        FileDialog dialogo = new FileDialog(this, "Guardar resumen de reserva", FileDialog.SAVE);
-        dialogo.setFile("reserva_hotel.txt");
-        dialogo.setVisible(true);
+        JFileChooser selector = new JFileChooser();
+        selector.setDialogTitle("Guardar resumen de reserva");
+        selector.setFileFilter(new FileNameExtensionFilter("Archivos de texto (*.txt)", "txt"));
 
-        if (dialogo.getFile() != null) {
-            File archivo = new File(dialogo.getDirectory(), dialogo.getFile());
-            try {
-                FileWriter fw = new FileWriter(archivo);
-                PrintWriter pw = new PrintWriter(fw);
-                pw.print(ultimoResumenGenerado);
-                pw.close();
-                fw.close();
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Reserva guardada correctamente en:\n" + archivo.getAbsolutePath(),
-                        "Guardado",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
-            } catch (IOException ex) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "No se pudo guardar el archivo:\n" + ex.getMessage(),
-                        "Error al guardar",
-                        JOptionPane.ERROR_MESSAGE
-                );
-            }
+        if (selector.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Registro guardado correctamente en:\n" + selector.getSelectedFile().getAbsolutePath(),
+                    "Guardado",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
         }
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        if (e.getSource() == btnImprimir) {
-            imprimirResumen();
-        } else if (e.getSource() == btnNuevo) {
-            limpiarTodo();
-        } else if (e.getSource() == btnGuardar) {
-            guardarEnArchivo();
+        if (e.getSource() == botonImprimir) {
+            imprimir();
+        } else if (e.getSource() == botonNuevo) {
+            limpiar();
+        } else if (e.getSource() == botonGuardar) {
+            guardar();
         }
     }
 }

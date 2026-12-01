@@ -5,116 +5,90 @@ import java.util.Date;
 
 public class ReglasReserva {
 
-    public static Date inicioDia(Date fecha) {
-        if (fecha == null) {
-            return null;
+    public static final double PRECIO_SIMPLE = 50.0;
+    public static final double PRECIO_DOBLE = 75.0;
+    public static final double PRECIO_SUITE = 125.0;
+    public static final double SUPLEMENTO_NINO = 20.0;
+    private static final String LETRAS = "TRWAGMYFPDXBNJZSQVHLCKE";
+
+    public static boolean validarDni(String dni) {
+        if (dni == null || dni.length() != 9) {
+            return false;
         }
+        String nums = dni.substring(0, 8);
+        char letra = Character.toUpperCase(dni.charAt(8));
+        for (int i = 0; i < 8; i++) {
+            if (!Character.isDigit(nums.charAt(i))) {
+                return false;
+            }
+        }
+        int numero = Integer.parseInt(nums);
+        return letra == LETRAS.charAt(numero % 23);
+    }
+
+    public static boolean validarTelefono(String tel) {
+        if (tel == null || tel.length() != 9) {
+            return false;
+        }
+        for (int i = 0; i < 9; i++) {
+            if (!Character.isDigit(tel.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static long calcularNoches(Date entrada, Date salida) {
+        if (entrada == null || salida == null) {
+            return 0;
+        }
+        Calendar cEntrada = limpiarHora(entrada);
+        Calendar cSalida = limpiarHora(salida);
+        if (!cSalida.after(cEntrada)) {
+            return 0;
+        }
+        long noches = 0;
+        while (cEntrada.before(cSalida)) {
+            cEntrada.add(Calendar.DAY_OF_MONTH, 1);
+            noches++;
+        }
+        return noches;
+    }
+
+    private static Calendar limpiarHora(Date fecha) {
         Calendar cal = Calendar.getInstance();
         cal.setTime(fecha);
         cal.set(Calendar.HOUR_OF_DAY, 0);
         cal.set(Calendar.MINUTE, 0);
         cal.set(Calendar.SECOND, 0);
         cal.set(Calendar.MILLISECOND, 0);
-        return cal.getTime();
+        return cal;
     }
 
-    public static Date sumarDias(Date fecha, int dias) {
-        if (fecha == null) {
-            return null;
+    public static double obtenerPrecio(String tipo) {
+        if ("Doble".equalsIgnoreCase(tipo)) {
+            return PRECIO_DOBLE;
+        } else if ("Suite".equalsIgnoreCase(tipo)) {
+            return PRECIO_SUITE;
         }
-        Calendar cal = Calendar.getInstance();
-        cal.setTime(inicioDia(fecha));
-        cal.add(Calendar.DAY_OF_MONTH, dias);
-        return cal.getTime();
+        return PRECIO_SIMPLE;
     }
 
-    public static boolean esTelefonoValido(String telefono) {
-        if (telefono == null) {
-            return false;
-        }
-        String limpio = telefono.trim();
-        return limpio.matches("[0-9]{9}");
-    }
-
-    public static boolean esDniValido(String dni) {
-        if (dni == null) {
-            return false;
-        }
-        String limpio = dni.trim();
-        return limpio.matches("[0-9]{8}[A-Za-z]");
-    }
-
-    public static boolean sonFechasValidas(Date entrada, Date salida) {
-        if (entrada == null || salida == null) {
-            return false;
-        }
-        Date hoy = inicioDia(new Date());
-        Date fEntrada = inicioDia(entrada);
-        Date fSalida = inicioDia(salida);
-
-        if (fEntrada.before(hoy)) {
-            return false;
-        }
-        if (!fSalida.after(fEntrada)) {
-            return false;
-        }
-        return true;
-    }
-
-    public static int calcularNoches(Date entrada, Date salida) {
-        if (!sonFechasValidas(entrada, salida)) {
-            return 0;
-        }
-        Date actual = inicioDia(entrada);
-        Date fin = inicioDia(salida);
-        int noches = 0;
-
-        while (actual.before(fin)) {
-            actual = sumarDias(actual, 1);
-            noches = noches + 1;
-        }
-        return noches;
-    }
-
-    public static boolean esEdadNinoValida(int edad) {
-        return edad >= 0 && edad <= 14;
-    }
-
-    public static String obtenerExtraPorEdad(int edad) {
+    public static String obtenerExtraNino(int edad) {
         if (edad >= 0 && edad <= 3) {
-            return "cuna";
+            return "Cuna (0-3 años)";
         } else if (edad >= 4 && edad <= 10) {
-            return "cama supletoria pequeña";
-        } else if (edad >= 11 && edad <= 14) {
-            return "cama supletoria normal";
+            return "Cama supletoria pequeña (4-10 años)";
         } else {
-            return "";
+            return "Cama supletoria normal (11-14 años)";
         }
     }
 
-    public static int tarifaHabitacion(String tipo) {
-        if (tipo == null) {
-            return 50;
-        }
-        if (tipo.equals("Doble")) {
-            return 75;
-        } else if (tipo.equals("Suite")) {
-            return 125;
-        } else {
-            return 50;
-        }
-    }
-
-    public static int calcularImporte(String tipoHabitacion, int numHabitaciones, boolean conNinos, int noches) {
-        if (noches <= 0) {
-            return 0;
-        }
-        int precioHabitacion = tarifaHabitacion(tipoHabitacion);
-        int totalHabitaciones = precioHabitacion * numHabitaciones;
-        int suplementoNinos = 0;
+    public static double calcularImporte(String tipo, int numHabitaciones, long noches, boolean conNinos) {
+        double total = obtenerPrecio(tipo) * numHabitaciones * noches;
         if (conNinos) {
-            suplementoNinos = 20;
+            total += SUPLEMENTO_NINO;
         }
-        return (totalHabitaciones + suplementoNinos) * noches;
+        return total;
     }
 }

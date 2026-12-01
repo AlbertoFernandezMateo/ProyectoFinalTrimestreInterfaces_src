@@ -1,46 +1,62 @@
 package swing_c_p02_FernandezMateoAlberto;
 
-import java.awt.*;
-import javax.swing.*;
+import java.awt.BorderLayout;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
+import javax.swing.JTextArea;
 import javax.swing.border.TitledBorder;
 
 public class PanelResumen extends JPanel {
-    private JTabbedPane tabbedPane;
-    private JTextArea txtResumenCliente, txtResumenReserva;
+
+    private JTabbedPane tabs;
+    private JTextArea textoCliente;
+    private JTextArea textoReserva;
+    private String resumenCompleto = "";
 
     public PanelResumen() {
         this.setLayout(new BorderLayout());
-        this.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(Color.GRAY, 1),
-                "Resumen",
-                TitledBorder.LEFT,
-                TitledBorder.TOP
-        ));
+        this.setBorder(new TitledBorder("Resumen"));
 
-        tabbedPane = new JTabbedPane();
-        txtResumenCliente = new JTextArea(5, 30);
-        txtResumenCliente.setEditable(false);
+        tabs = new JTabbedPane();
+        textoCliente = crearArea();
+        textoReserva = crearArea();
 
-        txtResumenReserva = new JTextArea(5, 30);
-        txtResumenReserva.setEditable(false);
+        tabs.addTab("Cliente", new JScrollPane(textoCliente));
+        tabs.addTab("Reserva", new JScrollPane(textoReserva));
 
-        tabbedPane.addTab("Cliente", new JScrollPane(txtResumenCliente));
-        tabbedPane.addTab("Reserva", new JScrollPane(txtResumenReserva));
-        this.add(tabbedPane, BorderLayout.CENTER);
+        this.add(tabs, BorderLayout.CENTER);
     }
 
-    public void mostrarResumen(PanelDatosCliente cliente, PanelDatosReserva reserva) {
-        String infoCliente = "Nombre: " + cliente.getNombreTexto() + "\n"
-                + "Apellidos: " + cliente.getApellidosTexto() + "\n"
-                + "DNI: " + cliente.getDNITexto() + "\n"
-                + "Teléfono: " + cliente.getTelefonoTexto();
-
-        txtResumenCliente.setText(infoCliente);
-        txtResumenReserva.setText(reserva.getResumenTexto());
+    private JTextArea crearArea() {
+        JTextArea area = new JTextArea(4, 40);
+        area.setEditable(false);
+        area.setLineWrap(true);
+        area.setWrapStyleWord(true);
+        return area;
     }
 
-    public void borrarResumen() {
-        txtResumenCliente.setText("");
-        txtResumenReserva.setText("");
+    public void mostrar(PanelDatosCliente cliente, PanelDatosReserva reserva) {
+        String datosCli = "Nombre: " + cliente.getNombre() + "\n"
+                + "Apellidos: " + cliente.getApellidos() + "\n"
+                + "DNI: " + cliente.getDni() + "\n"
+                + "Teléfono: " + cliente.getTelefono();
+
+        String datosRes = reserva.getResumen();
+
+        textoCliente.setText(datosCli);
+        textoReserva.setText(datosRes);
+        resumenCompleto = "=== CLIENTE ===\n" + datosCli + "\n\n=== RESERVA ===\n" + datosRes;
+    }
+
+    public void borrar() {
+        textoCliente.setText("");
+        textoReserva.setText("");
+        resumenCompleto = "";
+        tabs.setSelectedIndex(0);
+    }
+
+    public String getTexto() {
+        return resumenCompleto;
     }
 }

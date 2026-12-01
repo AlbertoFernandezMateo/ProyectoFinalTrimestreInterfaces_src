@@ -1,355 +1,354 @@
 package swing_c_p02_FernandezMateoAlberto;
 
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
+import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.ItemEvent;
+import java.awt.event.ItemListener;
 import java.net.URL;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
-import javax.swing.*;
+import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JSlider;
+import javax.swing.JSpinner;
+import javax.swing.JTextField;
+import javax.swing.SpinnerDateModel;
+import javax.swing.SpinnerNumberModel;
+import javax.swing.border.Border;
 import javax.swing.border.TitledBorder;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
-public class PanelDatosReserva extends JPanel implements ActionListener, ChangeListener {
-	private JSpinner spinnerEntrada, spinnerSalida, spinnerHabitaciones, spinnerEdadNinos;
-	private JTextField txtNoches, txtExtrasNinos, txtImporte;
-	private JComboBox<String> comboTipoHabitacion;
+public class PanelDatosReserva extends JPanel implements ActionListener, ChangeListener, ItemListener {
+
+	private JSpinner spinnerEntrada, spinnerSalida, spinnerHabitaciones, spinnerEdad;
+	private JTextField textoNoches, textoExtra, textoImporte;
+	private JComboBox<String> comboHabitacion;
 	private JCheckBox checkNinos;
-	private JPanel panelExtrasNinos, panelImagenes;
-	private JButton btnAnterior, btnSiguiente;
-	private JLabel[] lblFotos;
-	private final String[] tipos = {"Simple", "Doble", "Suite"};
-	private final String[] ficherosFotos = {
-			"/recursos/simple.png",
-			"/recursos/doble.png",
-			"/recursos/suite.png"
-	};
-	private int indiceSeleccion = 0;
-
-	// Componente adicional (apartado 2.7): JSlider
+	private JPanel panelNinos;
+	private JLabel etiquetaEdad, etiquetaExtra, etiquetaPrioridad;
 	private JSlider sliderPrioridad;
-	private JLabel lblPrioridad;
 
-	private int nochesActuales = 0;
-	private int importeActual = 0;
-	private boolean fechasCorrectas = false;
+	private JPanel[] panelesHabitacion = new JPanel[3];
+	private JButton botonAnterior, botonSiguiente;
+	private Border bordeActivo = BorderFactory.createLineBorder(Color.BLUE, 2);
+	private Border bordeInactivo = BorderFactory.createLineBorder(Color.LIGHT_GRAY, 1);
 
 	public PanelDatosReserva() {
 		this.setLayout(new GridBagLayout());
-		this.setBorder(BorderFactory.createTitledBorder(
-				BorderFactory.createLineBorder(Color.GRAY, 1),
-				"Datos de la Reserva",
-				TitledBorder.LEFT,
-				TitledBorder.TOP
-		));
-		crearComponentes();
-		montarComponentes();
-		registrarEventos();
-		restablecerPorDefecto();
-	}
+		this.setBorder(new TitledBorder("Datos de la Reserva"));
 
-	private void crearComponentes() {
-		Date hoy = ReglasReserva.inicioDia(new Date());
+		GridBagConstraints gbc = new GridBagConstraints();
+		gbc.insets = new Insets(4, 6, 4, 6);
+		gbc.fill = GridBagConstraints.HORIZONTAL;
 
-		spinnerEntrada = new JSpinner(new SpinnerDateModel(hoy, null, null, Calendar.DAY_OF_MONTH));
-		spinnerEntrada.setEditor(new JSpinner.DateEditor(spinnerEntrada, "dd/MM/yyyy"));
-		spinnerEntrada.setToolTipText("Fecha de entrada (por defecto hoy; no puede ser anterior a hoy)");
+		JLabel etiquetaEntrada = new JLabel("Fecha entrada:");
+		etiquetaEntrada.setDisplayedMnemonic('E');
+		spinnerEntrada = crearSpinnerFecha(new Date());
+		spinnerEntrada.addChangeListener(this);
+		etiquetaEntrada.setLabelFor(spinnerEntrada);
 
-		spinnerSalida = new JSpinner(new SpinnerDateModel(ReglasReserva.sumarDias(hoy, 1), null, null, Calendar.DAY_OF_MONTH));
-		spinnerSalida.setEditor(new JSpinner.DateEditor(spinnerSalida, "dd/MM/yyyy"));
-		spinnerSalida.setToolTipText("Fecha de salida (por defecto mañana; debe ser posterior a la entrada)");
+		JLabel etiquetaSalida = new JLabel("Fecha salida:");
+		etiquetaSalida.setDisplayedMnemonic('S');
+		spinnerSalida = crearSpinnerFecha(sumarDia(new Date()));
+		spinnerSalida.addChangeListener(this);
+		etiquetaSalida.setLabelFor(spinnerSalida);
 
-		txtNoches = new JTextField(6);
-		txtNoches.setEditable(false);
-		txtNoches.setToolTipText("Número de noches calculado automáticamente");
-
-		comboTipoHabitacion = new JComboBox<>(tipos);
-		comboTipoHabitacion.setToolTipText("Simple: 50 €/noche | Doble: 75 €/noche | Suite: 125 €/noche");
-
-		spinnerHabitaciones = new JSpinner(new SpinnerNumberModel(1, 1, 50, 1));
-		spinnerHabitaciones.setToolTipText("Número de habitaciones (entre 1 y 50)");
+		JLabel etiquetaNoches = new JLabel("Noches:");
+		textoNoches = new JTextField("1", 10);
+		textoNoches.setEditable(false);
 
 		checkNinos = new JCheckBox("¿Niños?");
 		checkNinos.setMnemonic('I');
-		checkNinos.setToolTipText("Activa el panel Extras Niños (+20 € por noche y reserva)");
+		checkNinos.addItemListener(this);
 
-		panelExtrasNinos = new JPanel(new FlowLayout(FlowLayout.LEFT));
-		panelExtrasNinos.setBorder(BorderFactory.createTitledBorder("Extras Niños"));
-		spinnerEdadNinos = new JSpinner(new SpinnerNumberModel(0, 0, 14, 1));
-		spinnerEdadNinos.setToolTipText("Edad del niño (0 a 14 años)");
-		txtExtrasNinos = new JTextField(20);
-		txtExtrasNinos.setEditable(false);
-		txtExtrasNinos.setToolTipText("Extra asignado según edad");
-		panelExtrasNinos.add(new JLabel("Edad:"));
-		panelExtrasNinos.add(spinnerEdadNinos);
-		panelExtrasNinos.add(new JLabel("Extra:"));
-		panelExtrasNinos.add(txtExtrasNinos);
+		gbc.gridy = 0;
+		gbc.gridx = 0; gbc.weightx = 0.0; this.add(etiquetaEntrada, gbc);
+		gbc.gridx = 1; gbc.weightx = 0.35; this.add(spinnerEntrada, gbc);
+		gbc.gridx = 2; gbc.weightx = 0.0; this.add(etiquetaSalida, gbc);
+		gbc.gridx = 3; gbc.weightx = 0.35; this.add(spinnerSalida, gbc);
+		gbc.gridx = 4; gbc.weightx = 0.0; this.add(etiquetaNoches, gbc);
+		gbc.gridx = 5; gbc.weightx = 0.30; this.add(textoNoches, gbc);
+		gbc.gridx = 6; gbc.weightx = 0.0; this.add(checkNinos, gbc);
 
-		// Panel de imágenes con las 3 habitaciones mostradas a la vez + Anterior / Siguiente
-		panelImagenes = new JPanel(new BorderLayout());
-		panelImagenes.setBorder(BorderFactory.createTitledBorder("Imágenes de las habitaciones"));
+		JLabel etiquetaTipo = new JLabel("Tipo habitación:");
+		etiquetaTipo.setDisplayedMnemonic('H');
+		comboHabitacion = new JComboBox<>(new String[]{"Simple", "Doble", "Suite"});
+		comboHabitacion.addActionListener(this);
+		etiquetaTipo.setLabelFor(comboHabitacion);
 
-		JPanel filaFotos = new JPanel(new GridLayout(1, 3, 6, 6));
-		lblFotos = new JLabel[3];
-		for (int i = 0; i < 3; i++) {
-			JLabel lbl = new JLabel(tipos[i], SwingConstants.CENTER);
-			lbl.setVerticalTextPosition(SwingConstants.BOTTOM);
-			lbl.setHorizontalTextPosition(SwingConstants.CENTER);
-			lbl.setOpaque(true);
-			lbl.setBackground(Color.WHITE);
-			lbl.setToolTipText("Habitación " + tipos[i]);
-			URL url = getClass().getResource(ficherosFotos[i]);
-			if (url != null) {
-				lbl.setIcon(new ImageIcon(url));
-			}
-			lblFotos[i] = lbl;
-			filaFotos.add(lbl);
-		}
+		JLabel etiquetaNumHab = new JLabel("N.º habitaciones:");
+		etiquetaNumHab.setDisplayedMnemonic('M');
+		spinnerHabitaciones = new JSpinner(new SpinnerNumberModel(1, 1, 50, 1));
+		spinnerHabitaciones.addChangeListener(this);
+		etiquetaNumHab.setLabelFor(spinnerHabitaciones);
 
-		JPanel filaBotones = new JPanel(new FlowLayout(FlowLayout.CENTER));
-		btnAnterior = new JButton("Anterior");
-		btnAnterior.setToolTipText("Seleccionar habitación anterior");
-		btnSiguiente = new JButton("Siguiente");
-		btnSiguiente.setToolTipText("Seleccionar habitación siguiente");
-		filaBotones.add(btnAnterior);
-		filaBotones.add(btnSiguiente);
+		gbc.gridy = 1;
+		gbc.gridx = 0; gbc.weightx = 0.0; this.add(etiquetaTipo, gbc);
+		gbc.gridx = 1; gbc.weightx = 0.35; this.add(comboHabitacion, gbc);
+		gbc.gridx = 2; gbc.weightx = 0.0; this.add(etiquetaNumHab, gbc);
+		gbc.gridx = 3; gbc.gridwidth = 3; gbc.weightx = 0.65; this.add(spinnerHabitaciones, gbc);
+		gbc.gridwidth = 1;
 
-		panelImagenes.add(filaFotos, BorderLayout.CENTER);
-		panelImagenes.add(filaBotones, BorderLayout.SOUTH);
+		JPanel panelIzquierdo = new JPanel(new GridBagLayout());
+		GridBagConstraints gIzq = new GridBagConstraints();
+		gIzq.insets = new Insets(4, 4, 4, 4);
+		gIzq.fill = GridBagConstraints.HORIZONTAL;
 
-		txtImporte = new JTextField(10);
-		txtImporte.setEditable(false);
-		txtImporte.setToolTipText("Importe total de la reserva en euros");
+		panelNinos = new JPanel(new GridBagLayout());
+		panelNinos.setBorder(new TitledBorder("Extras Niños"));
+		GridBagConstraints gNino = new GridBagConstraints();
+		gNino.insets = new Insets(2, 4, 2, 4);
+		gNino.fill = GridBagConstraints.HORIZONTAL;
 
-		// JSlider (apartado 2.7)
-		sliderPrioridad = new JSlider(JSlider.HORIZONTAL, 1, 10, 5);
+		etiquetaEdad = new JLabel("Edad:");
+		spinnerEdad = new JSpinner(new SpinnerNumberModel(0, 0, 14, 1));
+		spinnerEdad.addChangeListener(this);
+
+		etiquetaExtra = new JLabel("Extra:");
+		textoExtra = new JTextField(14);
+		textoExtra.setEditable(false);
+
+		gNino.gridx = 0; gNino.gridy = 0; gNino.weightx = 0.0; panelNinos.add(etiquetaEdad, gNino);
+		gNino.gridx = 1; gNino.gridy = 0; gNino.weightx = 0.2; panelNinos.add(spinnerEdad, gNino);
+		gNino.gridx = 2; gNino.gridy = 0; gNino.weightx = 0.0; panelNinos.add(etiquetaExtra, gNino);
+		gNino.gridx = 3; gNino.gridy = 0; gNino.weightx = 0.8; panelNinos.add(textoExtra, gNino);
+		activarNinos(false);
+
+		gIzq.gridx = 0; gIzq.gridy = 0; gIzq.gridwidth = 2; gIzq.weightx = 1.0; gIzq.weighty = 0.0;
+		panelIzquierdo.add(panelNinos, gIzq);
+
+		gIzq.gridx = 0; gIzq.gridy = 1; gIzq.gridwidth = 2; gIzq.weighty = 0.5;
+		panelIzquierdo.add(new JLabel(""), gIzq);
+
+		JLabel etiquetaImporte = new JLabel("Importe reserva:");
+		textoImporte = new JTextField("50 €");
+		textoImporte.setEditable(false);
+
+		gIzq.gridx = 0; gIzq.gridy = 2; gIzq.gridwidth = 1; gIzq.weightx = 0.0; gIzq.weighty = 0.0;
+		panelIzquierdo.add(etiquetaImporte, gIzq);
+		gIzq.gridx = 1; gIzq.gridy = 2; gIzq.gridwidth = 1; gIzq.weightx = 1.0;
+		panelIzquierdo.add(textoImporte, gIzq);
+
+		gIzq.gridx = 0; gIzq.gridy = 3; gIzq.gridwidth = 2; gIzq.weighty = 0.5;
+		panelIzquierdo.add(new JLabel(""), gIzq);
+
+		JPanel panelPrioridad = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+		etiquetaPrioridad = new JLabel("Prioridad: 5");
+		sliderPrioridad = new JSlider(1, 10, 5);
 		sliderPrioridad.setMajorTickSpacing(1);
 		sliderPrioridad.setPaintTicks(true);
 		sliderPrioridad.setPaintLabels(true);
-		sliderPrioridad.setToolTipText("Selecciona la prioridad de atención de la reserva (1 a 10)");
-		lblPrioridad = new JLabel("Prioridad: 5");
-	}
-
-	private void montarComponentes() {
-		Insets ins = new Insets(3, 6, 3, 6);
-
-		JLabel lblEntrada = new JLabel("Fecha entrada:");
-		lblEntrada.setDisplayedMnemonic('E');
-		lblEntrada.setLabelFor(spinnerEntrada);
-
-		JLabel lblSalida = new JLabel("Fecha salida:");
-		lblSalida.setDisplayedMnemonic('S');
-		lblSalida.setLabelFor(spinnerSalida);
-
-		JLabel lblNoches = new JLabel("Noches:");
-		lblNoches.setLabelFor(txtNoches);
-
-		JLabel lblTipo = new JLabel("Tipo habitación:");
-		lblTipo.setDisplayedMnemonic('H');
-		lblTipo.setLabelFor(comboTipoHabitacion);
-
-		JLabel lblNumHab = new JLabel("N.º habitaciones:");
-		lblNumHab.setLabelFor(spinnerHabitaciones);
-
-		JLabel lblImporte = new JLabel("Importe reserva:");
-		lblImporte.setLabelFor(txtImporte);
-
-		addComp(lblEntrada, 0, 0, 1, 0, GridBagConstraints.NONE, ins);
-		addComp(spinnerEntrada, 1, 0, 1, 1, GridBagConstraints.HORIZONTAL, ins);
-		addComp(lblSalida, 2, 0, 1, 0, GridBagConstraints.NONE, ins);
-		addComp(spinnerSalida, 3, 0, 1, 1, GridBagConstraints.HORIZONTAL, ins);
-		addComp(lblNoches, 4, 0, 1, 0, GridBagConstraints.NONE, ins);
-		addComp(txtNoches, 5, 0, 1, 1, GridBagConstraints.HORIZONTAL, ins);
-
-		addComp(lblTipo, 0, 1, 1, 0, GridBagConstraints.NONE, ins);
-		addComp(comboTipoHabitacion, 1, 1, 1, 1, GridBagConstraints.HORIZONTAL, ins);
-		addComp(lblNumHab, 2, 1, 1, 0, GridBagConstraints.NONE, ins);
-		addComp(spinnerHabitaciones, 3, 1, 1, 1, GridBagConstraints.HORIZONTAL, ins);
-		addComp(checkNinos, 4, 1, 2, 0, GridBagConstraints.NONE, ins);
-
-		GridBagConstraints gbcExtras = new GridBagConstraints(0, 2, 3, 1, 1, 0,
-				GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, ins, 0, 0);
-		this.add(panelExtrasNinos, gbcExtras);
-
-		GridBagConstraints gbcFotos = new GridBagConstraints(3, 2, 3, 2, 1, 1,
-				GridBagConstraints.CENTER, GridBagConstraints.BOTH, ins, 0, 0);
-		this.add(panelImagenes, gbcFotos);
-
-		addComp(lblImporte, 0, 3, 1, 0, GridBagConstraints.NONE, ins);
-		addComp(txtImporte, 1, 3, 2, 1, GridBagConstraints.HORIZONTAL, ins);
-
-		JPanel panelSlider = new JPanel(new FlowLayout(FlowLayout.LEFT));
-		panelSlider.add(lblPrioridad);
-		panelSlider.add(sliderPrioridad);
-		GridBagConstraints gbcSlider = new GridBagConstraints(0, 4, 6, 1, 1, 0,
-				GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, ins, 0, 0);
-		this.add(panelSlider, gbcSlider);
-	}
-
-	private void addComp(Component c, int x, int y, int w, double wx, int fill, Insets ins) {
-		GridBagConstraints gbc = new GridBagConstraints();
-		gbc.gridx = x;
-		gbc.gridy = y;
-		gbc.gridwidth = w;
-		gbc.gridheight = 1;
-		gbc.weightx = wx;
-		gbc.weighty = 0;
-		gbc.fill = fill;
-		gbc.insets = ins;
-		this.add(c, gbc);
-	}
-
-	private void registrarEventos() {
-		spinnerEntrada.addChangeListener(this);
-		spinnerSalida.addChangeListener(this);
-		spinnerHabitaciones.addChangeListener(this);
-		spinnerEdadNinos.addChangeListener(this);
-		comboTipoHabitacion.addActionListener(this);
-		checkNinos.addActionListener(this);
-		btnAnterior.addActionListener(this);
-		btnSiguiente.addActionListener(this);
+		sliderPrioridad.setPreferredSize(new Dimension(210, 42));
 		sliderPrioridad.addChangeListener(this);
+		panelPrioridad.add(etiquetaPrioridad);
+		panelPrioridad.add(sliderPrioridad);
+
+		gIzq.gridx = 0; gIzq.gridy = 4; gIzq.gridwidth = 2; gIzq.weighty = 0.0;
+		panelIzquierdo.add(panelPrioridad, gIzq);
+
+		JPanel panelImagenes = crearPanelImagenes();
+
+		gbc.gridx = 0; gbc.gridy = 2; gbc.gridwidth = 4;
+		gbc.weightx = 0.45; gbc.weighty = 1.0; gbc.fill = GridBagConstraints.BOTH;
+		this.add(panelIzquierdo, gbc);
+
+		gbc.gridx = 4; gbc.gridy = 2; gbc.gridwidth = 3;
+		gbc.weightx = 0.55; gbc.weighty = 1.0; gbc.fill = GridBagConstraints.BOTH;
+		this.add(panelImagenes, gbc);
+
+		marcarHabitacion(0);
+		calcular();
 	}
 
-	private void actualizarExtrasNinos() {
-		boolean marcados = checkNinos.isSelected();
-		panelExtrasNinos.setEnabled(marcados);
-		spinnerEdadNinos.setEnabled(marcados);
-		txtExtrasNinos.setEnabled(marcados);
+	private JPanel crearPanelImagenes() {
+		JPanel panel = new JPanel(new BorderLayout(5, 5));
+		panel.setBorder(new TitledBorder("Imágenes de las habitaciones"));
 
-		if (!marcados) {
-			txtExtrasNinos.setText("");
-			return;
+		JPanel rejilla = new JPanel(new GridLayout(1, 3, 8, 0));
+		String[] tipos = {"Simple", "Doble", "Suite"};
+		String[] rutas = {"/recursos/simple.png", "/recursos/doble.png", "/recursos/suite.png"};
+
+		for (int i = 0; i < 3; i++) {
+			JPanel tarjeta = new JPanel(new GridBagLayout());
+			tarjeta.setBackground(Color.WHITE);
+			tarjeta.setBorder(bordeInactivo);
+
+			JLabel etiqueta = new JLabel(tipos[i], JLabel.CENTER);
+			etiqueta.setVerticalTextPosition(JLabel.BOTTOM);
+			etiqueta.setHorizontalTextPosition(JLabel.CENTER);
+			URL urlImg = getClass().getResource(rutas[i]);
+			if (urlImg != null) {
+				etiqueta.setIcon(new ImageIcon(urlImg));
+			}
+
+			tarjeta.add(etiqueta);
+			panelesHabitacion[i] = tarjeta;
+			rejilla.add(tarjeta);
 		}
-		int edad = (Integer) spinnerEdadNinos.getValue();
-		txtExtrasNinos.setText(ReglasReserva.obtenerExtraPorEdad(edad));
+
+		JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 2));
+		botonAnterior = new JButton("Anterior");
+		botonSiguiente = new JButton("Siguiente");
+		botonAnterior.addActionListener(this);
+		botonSiguiente.addActionListener(this);
+		panelBotones.add(botonAnterior);
+		panelBotones.add(botonSiguiente);
+
+		panel.add(rejilla, BorderLayout.CENTER);
+		panel.add(panelBotones, BorderLayout.SOUTH);
+		return panel;
 	}
 
-	private void marcarFotoActiva() {
-		for (int i = 0; i < lblFotos.length; i++) {
-			boolean activa = (i == indiceSeleccion);
-			lblFotos[i].setBorder(BorderFactory.createLineBorder(
-					activa ? Color.BLUE : Color.LIGHT_GRAY,
-					activa ? 3 : 1
-			));
+	private void marcarHabitacion(int indice) {
+		for (int i = 0; i < panelesHabitacion.length; i++) {
+			if (i == indice) {
+				panelesHabitacion[i].setBorder(bordeActivo);
+			} else {
+				panelesHabitacion[i].setBorder(bordeInactivo);
+			}
 		}
 	}
 
-	public void actualizarCalculos() {
-		actualizarExtrasNinos();
+	private JSpinner crearSpinnerFecha(Date fecha) {
+		JSpinner sp = new JSpinner(new SpinnerDateModel(fecha, null, null, Calendar.DAY_OF_MONTH));
+		sp.setEditor(new JSpinner.DateEditor(sp, "dd/MM/yyyy"));
+		return sp;
+	}
 
+	private Date sumarDia(Date fecha) {
+		Calendar cal = Calendar.getInstance();
+		cal.setTime(fecha);
+		cal.add(Calendar.DAY_OF_MONTH, 1);
+		return cal.getTime();
+	}
+
+	private void activarNinos(boolean activo) {
+		panelNinos.setEnabled(activo);
+		etiquetaEdad.setEnabled(activo);
+		spinnerEdad.setEnabled(activo);
+		etiquetaExtra.setEnabled(activo);
+		textoExtra.setEnabled(activo);
+		if (!activo) {
+			textoExtra.setText("");
+		}
+	}
+
+	private void calcular() {
 		Date entrada = (Date) spinnerEntrada.getValue();
 		Date salida = (Date) spinnerSalida.getValue();
+		long noches = ReglasReserva.calcularNoches(entrada, salida);
 
-		fechasCorrectas = ReglasReserva.sonFechasValidas(entrada, salida);
-		if (!fechasCorrectas) {
-			nochesActuales = 0;
-			importeActual = 0;
-			txtNoches.setText("");
-			txtImporte.setText("");
-			return;
+		if (noches <= 0) {
+			textoNoches.setText("Fecha inválida");
+		} else {
+			textoNoches.setText(String.valueOf(noches));
 		}
 
-		nochesActuales = ReglasReserva.calcularNoches(entrada, salida);
-		String tipo = (String) comboTipoHabitacion.getSelectedItem();
+		int edad = (Integer) spinnerEdad.getValue();
+		if (checkNinos.isSelected()) {
+			textoExtra.setText(ReglasReserva.obtenerExtraNino(edad));
+		}
+
+		String tipo = (String) comboHabitacion.getSelectedItem();
 		int numHab = (Integer) spinnerHabitaciones.getValue();
 		boolean conNinos = checkNinos.isSelected();
+		double total = ReglasReserva.calcularImporte(tipo, numHab, Math.max(1, noches), conNinos);
 
-		importeActual = ReglasReserva.calcularImporte(tipo, numHab, conNinos, nochesActuales);
-		txtNoches.setText(String.valueOf(nochesActuales));
-		txtImporte.setText(importeActual + " €");
+		if (total == (long) total) {
+			textoImporte.setText(((long) total) + " €");
+		} else {
+			textoImporte.setText(String.format("%.2f €", total));
+		}
+
+		etiquetaPrioridad.setText("Prioridad: " + sliderPrioridad.getValue());
 	}
 
 	public String comprobarErrores() {
-		actualizarCalculos();
-		StringBuilder sb = new StringBuilder();
-
-		Date hoy = ReglasReserva.inicioDia(new Date());
-		Date fEntrada = ReglasReserva.inicioDia((Date) spinnerEntrada.getValue());
-		Date fSalida = ReglasReserva.inicioDia((Date) spinnerSalida.getValue());
-
-		if (fEntrada.before(hoy)) {
-			sb.append("- Fecha de entrada: no puede ser anterior a la fecha actual.\n");
+		Date entrada = (Date) spinnerEntrada.getValue();
+		Date salida = (Date) spinnerSalida.getValue();
+		if (ReglasReserva.calcularNoches(entrada, salida) <= 0) {
+			return "- La fecha de salida debe ser posterior a la fecha de entrada.\n";
 		}
-		if (!fSalida.after(fEntrada)) {
-			sb.append("- Fecha de salida: debe ser posterior a la fecha de entrada.\n");
-		}
-		int habs = (Integer) spinnerHabitaciones.getValue();
-		if (habs < 1 || habs > 50) {
-			sb.append("- N.º de habitaciones: debe estar entre 1 y 50.\n");
-		}
-		if (checkNinos.isSelected()) {
-			int edad = (Integer) spinnerEdadNinos.getValue();
-			if (!ReglasReserva.esEdadNinoValida(edad)) {
-				sb.append("- Edad de niños: debe estar entre 0 y 14.\n");
-			}
-		}
-		return sb.toString();
+		return "";
 	}
 
-	public void restablecerPorDefecto() {
-		Date hoy = ReglasReserva.inicioDia(new Date());
+	public void restablecer() {
+		Date hoy = new Date();
 		spinnerEntrada.setValue(hoy);
-		spinnerSalida.setValue(ReglasReserva.sumarDias(hoy, 1));
-		comboTipoHabitacion.setSelectedIndex(0);
-		indiceSeleccion = 0;
-		marcarFotoActiva();
+		spinnerSalida.setValue(sumarDia(hoy));
+		comboHabitacion.setSelectedIndex(0);
+		marcarHabitacion(0);
 		spinnerHabitaciones.setValue(1);
 		checkNinos.setSelected(false);
-		spinnerEdadNinos.setValue(0);
-		txtExtrasNinos.setText("");
+		spinnerEdad.setValue(0);
+		activarNinos(false);
 		sliderPrioridad.setValue(5);
-		lblPrioridad.setText("Prioridad: 5");
-		actualizarCalculos();
+		calcular();
 	}
 
-	public String getResumenTexto() {
+	public String getResumen() {
 		SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-		String fEnt = sdf.format((Date) spinnerEntrada.getValue());
-		String fSal = sdf.format((Date) spinnerSalida.getValue());
-		String extras = checkNinos.isSelected()
-				? "Edad " + spinnerEdadNinos.getValue() + " -> " + txtExtrasNinos.getText()
-				: "Sin niños";
+		Date entrada = (Date) spinnerEntrada.getValue();
+		Date salida = (Date) spinnerSalida.getValue();
+		long noches = ReglasReserva.calcularNoches(entrada, salida);
+		String tipo = (String) comboHabitacion.getSelectedItem();
+		int numHab = (Integer) spinnerHabitaciones.getValue();
+		boolean conNinos = checkNinos.isSelected();
+		int edad = (Integer) spinnerEdad.getValue();
 
-		return "Fecha entrada: " + fEnt + "\n"
-				+ "Fecha salida: " + fSal + "\n"
-				+ "Número de noches: " + txtNoches.getText() + "\n"
-				+ "Tipo de habitación: " + comboTipoHabitacion.getSelectedItem() + "\n"
-				+ "Número de habitaciones: " + spinnerHabitaciones.getValue() + "\n"
-				+ "Extras: " + extras + "\n"
-				+ "Importe: " + txtImporte.getText() + "\n"
-				+ "Prioridad: " + sliderPrioridad.getValue() + "/10";
-	}
-
-	@Override
-	public void stateChanged(ChangeEvent e) {
-		if (e.getSource() == sliderPrioridad) {
-			lblPrioridad.setText("Prioridad: " + sliderPrioridad.getValue());
-			return;
+		StringBuilder sb = new StringBuilder();
+		sb.append("Fecha entrada: ").append(sdf.format(entrada)).append("\n");
+		sb.append("Fecha salida: ").append(sdf.format(salida)).append("\n");
+		sb.append("Noches: ").append(noches).append("\n");
+		sb.append("Tipo habitación: ").append(tipo).append("\n");
+		sb.append("N.º habitaciones: ").append(numHab).append("\n");
+		sb.append("Prioridad: ").append(sliderPrioridad.getValue()).append("\n");
+		if (conNinos) {
+			sb.append("Niños: Sí (Edad: ").append(edad).append(" - ").append(textoExtra.getText()).append(")\n");
+		} else {
+			sb.append("Niños: No\n");
 		}
-		actualizarCalculos();
+		sb.append("Importe reserva: ").append(textoImporte.getText());
+		return sb.toString();
 	}
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		if (e.getSource() == comboTipoHabitacion) {
-			indiceSeleccion = comboTipoHabitacion.getSelectedIndex();
-			marcarFotoActiva();
-			actualizarCalculos();
-		} else if (e.getSource() == btnAnterior) {
-			indiceSeleccion = (indiceSeleccion - 1 + tipos.length) % tipos.length;
-			comboTipoHabitacion.setSelectedIndex(indiceSeleccion);
-			marcarFotoActiva();
-			actualizarCalculos();
-		} else if (e.getSource() == btnSiguiente) {
-			indiceSeleccion = (indiceSeleccion + 1) % tipos.length;
-			comboTipoHabitacion.setSelectedIndex(indiceSeleccion);
-			marcarFotoActiva();
-			actualizarCalculos();
-		} else if (e.getSource() == checkNinos) {
-			actualizarCalculos();
+		if (e.getSource() == comboHabitacion) {
+			marcarHabitacion(comboHabitacion.getSelectedIndex());
+		} else if (e.getSource() == botonAnterior) {
+			int idx = (comboHabitacion.getSelectedIndex() + 2) % 3;
+			comboHabitacion.setSelectedIndex(idx);
+		} else if (e.getSource() == botonSiguiente) {
+			int idx = (comboHabitacion.getSelectedIndex() + 1) % 3;
+			comboHabitacion.setSelectedIndex(idx);
 		}
+		calcular();
+	}
+
+	@Override
+	public void stateChanged(ChangeEvent e) {
+		calcular();
+	}
+
+	@Override
+	public void itemStateChanged(ItemEvent e) {
+		activarNinos(checkNinos.isSelected());
+		calcular();
 	}
 }
